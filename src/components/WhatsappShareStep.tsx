@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ExternalLink, MessageCircle, ShieldCheck } from 'lucide-react';
 import { trackInteraction } from '../lib/analytics.ts';
+import { recordWhatsappShare } from '../lib/contestApi.ts';
 import type { CampaignConfig, ClientSessionState } from '../types/contest.ts';
 
 interface WhatsappShareStepProps {
@@ -38,27 +39,13 @@ export function WhatsappShareStep({
     setErrorMsg(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/contest/share', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.sessionToken}`,
-        },
-        body: JSON.stringify({
-          declaredCount,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Erreur lors de l’enregistrement.');
-        return;
-      }
-      if (data.session) {
-        onShareRecorded(data.session);
-      }
+      const updated = await recordWhatsappShare(session, declaredCount);
+      onShareRecorded(updated);
       onContinueToClaim();
-    } catch {
-      setErrorMsg('Erreur de connexion. Veuillez réessayer.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Erreur de connexion. Veuillez réessayer.'
+      );
     } finally {
       setSubmitting(false);
     }

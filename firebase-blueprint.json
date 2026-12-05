@@ -12,11 +12,17 @@
         "endDate": { "type": "string", "maxLength": 40 },
         "isActive": { "type": "boolean" },
         "isPublic": { "type": "boolean" },
+        "enforceDateWindow": { "type": "boolean" },
         "singlePlayPerParticipant": { "type": "boolean" },
         "requireWhatsappShare": { "type": "boolean" },
         "requiredShareCount": { "type": "number" },
+        "requireCongoleseNationality": { "type": "boolean" },
+        "requireKnownEbs": { "type": "boolean" },
+        "allowedCountries": { "type": "array" },
         "prizeHeadline": { "type": "string", "maxLength": 160 },
         "officialAppUrl": { "type": "string", "maxLength": 300 },
+        "officialWhatsappNumber": { "type": "string", "maxLength": 40 },
+        "officialWhatsappUrl": { "type": "string", "maxLength": 200 },
         "legalOrganizer": { "type": "string", "maxLength": 600 },
         "eligibilityRules": { "type": "string", "maxLength": 2000 },
         "selectionModalities": { "type": "string", "maxLength": 2000 },
@@ -69,8 +75,13 @@
         "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "participationCode": { "type": "string", "maxLength": 32 },
         "country": { "type": "string", "maxLength": 80 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 120 },
         "consentAccepted": { "type": "boolean" },
         "eligibilityStatus": { "type": "string", "enum": ["pending", "eligible", "ineligible"] },
+        "fingerprintHash": { "type": "string", "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "participationCode", "country", "consentAccepted", "createdAt"]
@@ -99,20 +110,22 @@
         "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "participantId": { "type": "string", "maxLength": 64 },
         "campaignId": { "type": "string", "maxLength": 64 },
-        "status": { "type": "string", "enum": ["quiz_completed", "played", "claimed", "expired"] },
+        "status": { "type": "string", "enum": ["quiz_completed", "box_selected", "shared", "completed", "played", "claimed", "expired"] },
         "selectedBoxNumber": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "participantId", "campaignId", "status", "createdAt"]
     },
     "GameResult": {
       "title": "GameResult",
-      "description": "Résultat officiel du tirage géré côté serveur.",
+      "description": "Résultat officiel du tirage.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "sessionId": { "type": "string", "maxLength": 64 },
         "participantId": { "type": "string", "maxLength": 64 },
+        "participationCode": { "type": "string", "maxLength": 32 },
         "boxNumber": { "type": "number" },
         "isWinner": { "type": "boolean" },
         "rewardId": { "type": "string", "maxLength": 64 },
@@ -124,7 +137,7 @@
     },
     "WhatsappShare": {
       "title": "WhatsappShare",
-      "description": "Déclaration et preuve de partage WhatsApp soumise à validation administrative.",
+      "description": "Déclaration de partage WhatsApp soumise à validation administrative.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -133,7 +146,9 @@
         "declaredCount": { "type": "number" },
         "proofNote": { "type": "string", "maxLength": 400 },
         "validationStatus": { "type": "string", "enum": ["pending_review", "approved", "rejected"] },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "reviewedBy": { "type": "string", "maxLength": 120 }
       },
       "required": ["id", "participantId", "sessionId", "declaredCount", "validationStatus", "createdAt"]
     },
@@ -154,9 +169,37 @@
         "participationCode": { "type": "string", "maxLength": 32 },
         "consentAccepted": { "type": "boolean" },
         "status": { "type": "string", "enum": ["pending_verification", "verified", "rejected", "delivered"] },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "adminNotes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "referenceNumber", "participantId", "resultId", "fullName", "whatsappNumber", "country", "city", "participationCode", "consentAccepted", "status", "createdAt"]
+    },
+    "InteractionEvent": {
+      "title": "InteractionEvent",
+      "description": "Événement d'interaction anonymisé pour les statistiques administrateur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["page_view", "whatsapp_share_click", "website_click", "quiz_started", "quiz_completed", "box_selected", "participation_completed"] },
+        "step": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "maxLength": 80 },
+        "participantId": { "type": "string", "maxLength": 64 },
+        "visitorHash": { "type": "string", "maxLength": 128 },
+        "userAgentSummary": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "eventType", "step", "visitorHash", "createdAt"]
+    },
+    "HashLock": {
+      "title": "HashLock",
+      "description": "Verrou anonymisé par empreinte SHA-256 pour limiter à une participation par numéro WhatsApp ou appareil.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "createdAt"]
     },
     "Administrator": {
       "title": "Administrator",
@@ -202,27 +245,39 @@
     },
     "/participants/{participantId}": {
       "schema": { "$ref": "#/entities/Participant" },
-      "description": "Données des participants (accès admin uniquement)."
+      "description": "Données des participants (création lors de la participation, lecture/modification admin uniquement)."
     },
     "/questionnaire_answers/{answerId}": {
       "schema": { "$ref": "#/entities/QuestionnaireAnswer" },
-      "description": "Réponses au questionnaire (accès admin uniquement)."
+      "description": "Réponses au questionnaire (lecture admin uniquement)."
     },
     "/game_sessions/{sessionId}": {
       "schema": { "$ref": "#/entities/GameSession" },
-      "description": "Sessions de jeu verrouillées (accès admin uniquement)."
+      "description": "Sessions de jeu verrouillées (lecture admin uniquement)."
     },
     "/game_results/{resultId}": {
       "schema": { "$ref": "#/entities/GameResult" },
-      "description": "Historique des tirages et gains (accès admin uniquement)."
+      "description": "Historique des tirages et gains (lecture admin uniquement)."
     },
     "/whatsapp_shares/{shareId}": {
       "schema": { "$ref": "#/entities/WhatsappShare" },
-      "description": "Preuves de partage WhatsApp (accès admin uniquement)."
+      "description": "Déclarations de partage WhatsApp (lecture admin uniquement)."
     },
     "/prize_claims/{claimId}": {
       "schema": { "$ref": "#/entities/PrizeClaim" },
-      "description": "Demandes de réclamation de lot (accès admin uniquement)."
+      "description": "Demandes de réclamation de lot (lecture admin uniquement)."
+    },
+    "/interactions/{eventId}": {
+      "schema": { "$ref": "#/entities/InteractionEvent" },
+      "description": "Événements statistiques de vues, clics WhatsApp et clics site EBS."
+    },
+    "/phone_locks/{lockId}": {
+      "schema": { "$ref": "#/entities/HashLock" },
+      "description": "Empreintes SHA-256 des numéros WhatsApp déjà utilisés (sans aucune donnée personnelle)."
+    },
+    "/device_locks/{lockId}": {
+      "schema": { "$ref": "#/entities/HashLock" },
+      "description": "Empreintes des appareils ayant déjà participé (sans aucune donnée personnelle)."
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/Administrator" },

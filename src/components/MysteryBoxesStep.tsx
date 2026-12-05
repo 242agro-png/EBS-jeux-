@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Gift, Lock, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
+import { selectMysteryBox } from '../lib/contestApi.ts';
 import type { ClientSessionState, MysteryBoxPublic } from '../types/contest.ts';
 
 interface MysteryBoxesStepProps {
@@ -26,36 +27,23 @@ export function MysteryBoxesStep({
     setOpeningPhase('zooming');
 
     try {
-      const [res] = await Promise.all([
-        fetch('/api/contest/select-box', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.sessionToken}`,
-          },
-          body: JSON.stringify({ boxNumber: box.boxNumber }),
-        }),
+      const [updatedSession] = await Promise.all([
+        selectMysteryBox(session, box.boxNumber),
         new Promise((resolve) => setTimeout(resolve, 600)),
       ]);
-
-      const data = await res.json();
-      if (!res.ok) {
-        setOpeningPhase('idle');
-        setSelectedNumber(null);
-        setErrorMsg(data.error || 'Erreur lors de la sélection de la boîte.');
-        return;
-      }
 
       setOpeningPhase('opening');
       await new Promise((resolve) => setTimeout(resolve, 750));
 
-      if (data.session) {
-        onBoxSelected(data.session);
-      }
-    } catch {
+      onBoxSelected(updatedSession);
+    } catch (err) {
       setOpeningPhase('idle');
       setSelectedNumber(null);
-      setErrorMsg('Erreur réseau lors de la réservation de votre boîte. Veuillez réessayer.');
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Erreur réseau lors de la réservation de votre boîte. Veuillez réessayer.'
+      );
     }
   };
 

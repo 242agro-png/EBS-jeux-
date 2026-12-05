@@ -19,6 +19,19 @@ import {
   handleFirestoreError,
   OperationType,
 } from '../lib/firebase.ts';
+import {
+  addAdminUser,
+  buildInteractionsCsvBlob,
+  buildParticipantsCsvBlob,
+  createAdminReward,
+  fetchAdminDashboardData,
+  getBackendMode,
+  saveAdminBoxes,
+  saveAdminCampaign,
+  updateAdminClaimStatus,
+  updateAdminRewardStock,
+  updateAdminShareStatus,
+} from '../lib/contestApi.ts';
 import { EUROPEAN_COUNTRIES } from '../data/europeanCountries.ts';
 import { AdminAnalyticsCharts } from './AdminAnalyticsCharts.tsx';
 import type {
@@ -76,21 +89,17 @@ export function AdminDashboard({ onCampaignUpdated }: AdminDashboardProps) {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const token = await firebaseUser.getIdToken();
-      const res = await fetch('/api/admin/dashboard', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Accès administrateur refusé.');
-        setDashboard(null);
-        return;
-      }
+      const data = await fetchAdminDashboardData(firebaseUser);
       setDashboard(data);
       setCampaignDraft(data.campaign);
       setBoxesDraft(data.boxes);
-    } catch {
-      setErrorMsg('Impossible de charger le tableau de bord administrateur.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Impossible de charger le tableau de bord administrateur.'
+      );
+      setDashboard(null);
     } finally {
       setLoading(false);
     }
@@ -119,16 +128,7 @@ export function AdminDashboard({ onCampaignUpdated }: AdminDashboardProps) {
 
   const syncCampaignToFirestore = async (camp: CampaignConfig) => {
     try {
-      const {
-        enforceDateWindow: _edw,
-        requireCongoleseNationality: _rcn,
-        requireKnownEbs: _rke,
-        allowedCountries: _ac,
-        officialWhatsappNumber: _own,
-        officialWhatsappUrl: _owu,
-        ...firestoreCampaign
-      } = camp;
-      await setDoc(doc(db, 'campaigns', camp.id), firestoreCampaign);
+      await setDoc(doc(db, 'campaigns', camp.id), { ...camp, isPublic: true });
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, `campaigns/${camp.id}`);
     }
@@ -154,26 +154,17 @@ export function AdminDashboard({ onCampaignUpdated }: AdminDashboardProps) {
     if (!user || !campaignDraft) return;
     setErrorMsg(null);
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/admin/campaign', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(campaignDraft),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Échec de la mise à jour.');
-        return;
+      const saved = await saveAdminCampaign(user, campaignDraft);
+      if (getBackendMode() === 'express') {
+        await syncCampaignToFirestore(saved).catch(() => {});
       }
-      await syncCampaignToFirestore(data.campaign).catch(() => {});
       await fetchDashboard(user);
       onCampaignUpdated();
       notifySaved('Paramètres de la campagne et règlement enregistrés.');
-    } catch {
-      setErrorMsg('Erreur lors de l’enregistrement de la campagne.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Erreur lors de l’enregistrement de la campagne.'
+      );
     }
   };
 
@@ -181,26 +172,17 @@ export function AdminDashboard({ onCampaignUpdated }: AdminDashboardProps) {
     if (!user) return;
     setErrorMsg(null);
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/admin/boxes', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ boxes: boxesDraft }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Échec de la configuration des boîtes.');
-        return;
+      const saved = await saveAdminBoxes(user, boxesDraft);
+      if (getBackendMode() === 'express') {
+        await syncBoxesToFirestore(saved).catch(() => {});
       }
-      await syncBoxesToFirestore(data.boxes).catch(() => {});
       await fetchDashboard(user);
       onCampaignUpdated();
       notifySaved('Configuration des 8 boîtes mystères enregistrée.');
-    } catch {
-      setErrorMsg('Erreur lors de la sauvegarde des boîtes.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Erreur lors de la sauvegarde des boîtes.'
+      );
     }
   };
 
@@ -209,38 +191,25 @@ export function AdminDashboard({ onCampaignUpdated }: AdminDashboardProps) {
     if (!user || !newRewardName.trim()) return;
     setErrorMsg(null);
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/admin/rewards', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          name: newRewardName,
-          dimensions: newRewardDims,
-          totalQuantity: newRewardQty,
-          description: newRewardDesc,
-          isActive: true,
-        }),
+      const reward = await createAdminReward(user, {
+        name: newRewardName,
+        dimensions: newRewardDims,
+        totalQuantity: newRewardQty,
+        description: newRewardDesc,
+        isActive: true,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Erreur lors de la création du lot.');
-        return;
-      }
-      try {
-        await setDoc(doc(db, 'rewards', data.reward.id), data.reward);
-      } catch {
-        // Non-blocking mirror
+      if (getBackendMode() === 'express') {
+        await setDoc(doc(db, 'rewards', reward.id), reward).catch(() => {});
       }
       setNewRewardName('');
       setNewRewardDesc('');
       await fetchDashboard(user);
       onCampaignUpdated();
       notifySaved('Nouvelle récompense ajoutée.');
-    } catch {
-      setErrorMsg('Erreur lors de la création de la récompense.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Erreur lors de la création de la récompense.'
+      );
     }
   };
 
@@ -249,37 +218,29 @@ export function AdminDashboard({ onCampaignUpdated }: AdminDashboardProps) {
     remainingQuantity: number,
     isActive: boolean
   ) => {
-    if (!user) return;
-    const token = await user.getIdToken();
-    const res = await fetch(`/api/admin/rewards/${rewardId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ remainingQuantity, isActive }),
-    });
-    if (res.ok) {
+    if (!user || !dashboard) return;
+    const reward = dashboard.rewards.find((r) => r.id === rewardId);
+    if (!reward) return;
+    try {
+      await updateAdminRewardStock(user, reward, remainingQuantity, isActive);
       await fetchDashboard(user);
       onCampaignUpdated();
       notifySaved('Stock et statut du lot mis à jour.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Mise à jour du lot impossible.');
     }
   };
 
   const handleClaimStatusChange = async (claimId: string, status: ClaimStatus) => {
-    if (!user) return;
-    const token = await user.getIdToken();
-    const res = await fetch(`/api/admin/claims/${claimId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ status }),
-    });
-    if (res.ok) {
+    if (!user || !dashboard) return;
+    const claim = dashboard.claims.find((c) => c.id === claimId);
+    if (!claim) return;
+    try {
+      await updateAdminClaimStatus(user, claim, status);
       await fetchDashboard(user);
       notifySaved('Statut de réclamation mis à jour.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Mise à jour impossible.');
     }
   };
 
@@ -288,18 +249,12 @@ export function AdminDashboard({ onCampaignUpdated }: AdminDashboardProps) {
     validationStatus: ShareValidationStatus
   ) => {
     if (!user) return;
-    const token = await user.getIdToken();
-    const res = await fetch(`/api/admin/shares/${shareId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ validationStatus }),
-    });
-    if (res.ok) {
+    try {
+      await updateAdminShareStatus(user, shareId, validationStatus);
       await fetchDashboard(user);
       notifySaved('Statut du partage WhatsApp mis à jour.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Mise à jour impossible.');
     }
   };
 
@@ -307,70 +262,64 @@ export function AdminDashboard({ onCampaignUpdated }: AdminDashboardProps) {
     e.preventDefault();
     if (!user || !newAdminEmail.trim()) return;
     setErrorMsg(null);
-    const token = await user.getIdToken();
-    const res = await fetch('/api/admin/administrators', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
+    try {
+      await addAdminUser(user, {
         email: newAdminEmail,
         displayName: newAdminName,
         role: newAdminRole,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setErrorMsg(data.error || 'Impossible d’ajouter cet administrateur.');
-      return;
+      });
+      setNewAdminEmail('');
+      setNewAdminName('');
+      await fetchDashboard(user);
+      notifySaved('Rôle administrateur enregistré.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Impossible d’ajouter cet administrateur.'
+      );
     }
-    setNewAdminEmail('');
-    setNewAdminName('');
-    await fetchDashboard(user);
-    notifySaved('Rôle administrateur enregistré.');
+  };
+
+  const downloadBlob = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   };
 
   const handleExportCsv = async () => {
-    if (!user) return;
-    const token = await user.getIdToken();
-    const res = await fetch('/api/admin/export/csv', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) {
-      setErrorMsg('Impossible d’exporter le fichier CSV.');
-      return;
+    if (!user || !dashboard) return;
+    const filename = `ebs-fret-maritime-participants-${new Date().toISOString().slice(0, 10)}.csv`;
+    if (getBackendMode() === 'express') {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/admin/export/csv', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok && !(res.headers.get('content-type') || '').includes('text/html')) {
+        downloadBlob(await res.blob(), filename);
+        return;
+      }
     }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ebs-fret-maritime-participants-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(buildParticipantsCsvBlob(dashboard), filename);
   };
 
   const handleExportInteractionsCsv = async () => {
-    if (!user) return;
-    const token = await user.getIdToken();
-    const res = await fetch('/api/admin/export/interactions-csv', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) {
-      setErrorMsg('Impossible d’exporter le journal des interactions.');
-      return;
+    if (!user || !dashboard) return;
+    const filename = `ebs-fret-maritime-interactions-${new Date().toISOString().slice(0, 10)}.csv`;
+    if (getBackendMode() === 'express') {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/admin/export/interactions-csv', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok && !(res.headers.get('content-type') || '').includes('text/html')) {
+        downloadBlob(await res.blob(), filename);
+        return;
+      }
     }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ebs-fret-maritime-interactions-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(buildInteractionsCsvBlob(dashboard), filename);
   };
 
   const filteredParticipants = useMemo(() => {

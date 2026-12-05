@@ -39,10 +39,11 @@ service cloud.firestore {
       return data.keys().hasAll(['id', 'title', 'startDate', 'endDate', 'isActive', 'isPublic']) &&
         data.keys().hasOnly([
           'id', 'title', 'subtitle', 'startDate', 'endDate', 'isActive', 'isPublic',
-          'singlePlayPerParticipant', 'requireWhatsappShare', 'requiredShareCount',
-          'prizeHeadline', 'officialAppUrl', 'legalOrganizer', 'eligibilityRules',
-          'selectionModalities', 'prizeUsageConditions', 'claimModalities',
-          'dataProtectionPolicy', 'updatedAt'
+          'enforceDateWindow', 'singlePlayPerParticipant', 'requireWhatsappShare', 'requiredShareCount',
+          'requireCongoleseNationality', 'requireKnownEbs', 'allowedCountries',
+          'prizeHeadline', 'officialAppUrl', 'officialWhatsappNumber', 'officialWhatsappUrl',
+          'legalOrganizer', 'eligibilityRules', 'selectionModalities', 'prizeUsageConditions',
+          'claimModalities', 'dataProtectionPolicy', 'updatedAt'
         ]) &&
         data.id is string && data.id.size() <= 64 &&
         data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
@@ -51,11 +52,17 @@ service cloud.firestore {
         data.isActive is bool &&
         data.isPublic is bool &&
         (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 200)) &&
+        (!('enforceDateWindow' in data) || data.enforceDateWindow is bool) &&
         (!('singlePlayPerParticipant' in data) || data.singlePlayPerParticipant is bool) &&
         (!('requireWhatsappShare' in data) || data.requireWhatsappShare is bool) &&
         (!('requiredShareCount' in data) || (data.requiredShareCount is number && data.requiredShareCount >= 0 && data.requiredShareCount <= 50)) &&
+        (!('requireCongoleseNationality' in data) || data.requireCongoleseNationality is bool) &&
+        (!('requireKnownEbs' in data) || data.requireKnownEbs is bool) &&
+        (!('allowedCountries' in data) || (data.allowedCountries is list && data.allowedCountries.size() <= 60 && (data.allowedCountries.size() == 0 || data.allowedCountries[0] is string))) &&
         (!('prizeHeadline' in data) || (data.prizeHeadline is string && data.prizeHeadline.size() <= 160)) &&
         (!('officialAppUrl' in data) || (data.officialAppUrl is string && data.officialAppUrl.size() <= 300)) &&
+        (!('officialWhatsappNumber' in data) || (data.officialWhatsappNumber is string && data.officialWhatsappNumber.size() <= 40)) &&
+        (!('officialWhatsappUrl' in data) || (data.officialWhatsappUrl is string && data.officialWhatsappUrl.size() <= 200)) &&
         (!('legalOrganizer' in data) || (data.legalOrganizer is string && data.legalOrganizer.size() <= 600)) &&
         (!('eligibilityRules' in data) || (data.eligibilityRules is string && data.eligibilityRules.size() <= 2000)) &&
         (!('selectionModalities' in data) || (data.selectionModalities is string && data.selectionModalities.size() <= 2000)) &&
@@ -93,6 +100,123 @@ service cloud.firestore {
         (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 40));
     }
 
+    function isValidParticipant(data) {
+      return data.keys().hasAll(['id', 'participationCode', 'country', 'consentAccepted', 'eligibilityStatus', 'createdAt']) &&
+        data.keys().hasOnly([
+          'id', 'participationCode', 'country', 'fullName', 'whatsappNumber',
+          'city', 'email', 'consentAccepted', 'eligibilityStatus', 'fingerprintHash', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() <= 64 &&
+        data.participationCode is string && data.participationCode.size() >= 3 && data.participationCode.size() <= 32 &&
+        data.country is string && data.country.size() >= 2 && data.country.size() <= 80 &&
+        data.consentAccepted == true &&
+        data.eligibilityStatus in ['pending', 'eligible', 'ineligible'] &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 120)) &&
+        (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 40)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        (!('fingerprintHash' in data) || (data.fingerprintHash is string && data.fingerprintHash.size() <= 128));
+    }
+
+    function isValidQuestionnaireAnswer(data) {
+      return data.keys().hasAll(['id', 'participantId', 'knowsEbs', 'isCongolese', 'europeanCountry', 'hasSentParcelBefore', 'consentGiven', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'participantId', 'knowsEbs', 'isCongolese', 'europeanCountry', 'hasSentParcelBefore', 'consentGiven', 'createdAt']) &&
+        data.id is string && data.id.size() <= 64 &&
+        data.participantId is string && data.participantId.size() <= 64 &&
+        data.knowsEbs is bool &&
+        data.isCongolese is bool &&
+        data.europeanCountry is string && data.europeanCountry.size() >= 2 && data.europeanCountry.size() <= 80 &&
+        data.hasSentParcelBefore is bool &&
+        data.consentGiven == true &&
+        data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    function isValidGameSession(data) {
+      return data.keys().hasAll(['id', 'participantId', 'campaignId', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'participantId', 'campaignId', 'status', 'selectedBoxNumber', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 64 &&
+        data.participantId is string && data.participantId.size() <= 64 &&
+        data.campaignId is string && data.campaignId.size() <= 64 &&
+        data.status in ['quiz_completed', 'box_selected', 'shared', 'completed', 'played', 'claimed', 'expired'] &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        (!('selectedBoxNumber' in data) || (data.selectedBoxNumber is int && data.selectedBoxNumber >= 1 && data.selectedBoxNumber <= 8)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40));
+    }
+
+    function isValidGameResult(data) {
+      return data.keys().hasAll(['id', 'sessionId', 'participantId', 'boxNumber', 'isWinner', 'rewardLabel', 'verificationHash', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'sessionId', 'participantId', 'participationCode', 'boxNumber', 'isWinner', 'rewardId', 'rewardLabel', 'verificationHash', 'createdAt']) &&
+        data.id is string && data.id.size() <= 64 &&
+        data.sessionId is string && data.sessionId.size() <= 64 &&
+        data.participantId is string && data.participantId.size() <= 64 &&
+        data.boxNumber is int && data.boxNumber >= 1 && data.boxNumber <= 8 &&
+        data.isWinner is bool &&
+        data.rewardLabel is string && data.rewardLabel.size() <= 160 &&
+        data.verificationHash is string && data.verificationHash.size() <= 128 &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        (!('participationCode' in data) || (data.participationCode is string && data.participationCode.size() <= 32)) &&
+        (!('rewardId' in data) || (data.rewardId is string && data.rewardId.size() <= 64));
+    }
+
+    function isValidWhatsappShare(data) {
+      return data.keys().hasAll(['id', 'participantId', 'sessionId', 'declaredCount', 'validationStatus', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'participantId', 'sessionId', 'declaredCount', 'proofNote', 'validationStatus', 'createdAt', 'reviewedAt', 'reviewedBy']) &&
+        data.id is string && data.id.size() <= 64 &&
+        data.participantId is string && data.participantId.size() <= 64 &&
+        data.sessionId is string && data.sessionId.size() <= 64 &&
+        data.declaredCount is number && data.declaredCount >= 1 && data.declaredCount <= 100 &&
+        data.validationStatus in ['pending_review', 'approved', 'rejected'] &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        (!('proofNote' in data) || (data.proofNote is string && data.proofNote.size() <= 400)) &&
+        (!('reviewedAt' in data) || (data.reviewedAt is string && data.reviewedAt.size() <= 40)) &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 120));
+    }
+
+    function isValidPrizeClaim(data) {
+      return data.keys().hasAll(['id', 'referenceNumber', 'participantId', 'resultId', 'fullName', 'whatsappNumber', 'country', 'city', 'participationCode', 'consentAccepted', 'status', 'createdAt']) &&
+        data.keys().hasOnly([
+          'id', 'referenceNumber', 'participantId', 'resultId', 'fullName', 'whatsappNumber',
+          'country', 'city', 'email', 'participationCode', 'consentAccepted', 'status',
+          'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() <= 64 &&
+        data.referenceNumber is string && data.referenceNumber.size() <= 40 &&
+        data.participantId is string && data.participantId.size() <= 64 &&
+        data.resultId is string && data.resultId.size() <= 64 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 40 &&
+        data.country is string && data.country.size() >= 2 && data.country.size() <= 80 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+        data.participationCode is string && data.participationCode.size() <= 32 &&
+        data.consentAccepted == true &&
+        data.status in ['pending_verification', 'verified', 'rejected', 'delivered'] &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 400)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40));
+    }
+
+    function isValidInteraction(data) {
+      return data.keys().hasAll(['id', 'eventType', 'step', 'visitorHash', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'eventType', 'step', 'country', 'participantId', 'visitorHash', 'userAgentSummary', 'createdAt']) &&
+        data.id is string && data.id.size() <= 64 &&
+        data.eventType in ['page_view', 'whatsapp_share_click', 'website_click', 'quiz_started', 'quiz_completed', 'box_selected', 'participation_completed'] &&
+        data.step is string && data.step.size() >= 1 && data.step.size() <= 40 &&
+        data.visitorHash is string && data.visitorHash.size() >= 1 && data.visitorHash.size() <= 128 &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 80)) &&
+        (!('participantId' in data) || (data.participantId is string && data.participantId.size() <= 64)) &&
+        (!('userAgentSummary' in data) || (data.userAgentSummary is string && data.userAgentSummary.size() <= 40));
+    }
+
+    function isValidHashLock(data) {
+      return data.keys().hasAll(['id', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'createdAt']) &&
+        data.id is string && data.id.size() >= 6 && data.id.size() <= 128 &&
+        data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
     function isValidAdminDoc(data) {
       return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
         data.keys().hasOnly(['uid', 'email', 'role', 'displayName', 'createdAt']) &&
@@ -113,10 +237,6 @@ service cloud.firestore {
         data.targetId is string && data.targetId.size() <= 64 &&
         (!('details' in data) || (data.details is string && data.details.size() <= 500)) &&
         (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 40));
-    }
-
-    function isValidPiiRecord(data) {
-      return data.keys().size() <= 20;
     }
 
     // Connection probe document
@@ -165,46 +285,68 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // PII & sensitive contest records (Admin access only via client SDK; public submissions flow through server API)
-    match /participants/{participantId} {
-      allow get: if isAdmin() && isValidId(participantId);
+    // Privacy-preserving duplicate check locks (SHA-256 hashes only, no PII)
+    match /phone_locks/{lockId} {
+      allow get: if isValidId(lockId);
       allow list: if isAdmin();
-      allow create, update: if isAdmin() && isValidId(participantId) && isValidPiiRecord(incoming());
+      allow create: if isValidId(lockId) && isValidHashLock(incoming()) && incoming().id == lockId;
+      allow update, delete: if isAdmin();
+    }
+
+    match /device_locks/{lockId} {
+      allow get: if isValidId(lockId);
+      allow list: if isAdmin();
+      allow create: if isValidId(lockId) && isValidHashLock(incoming()) && incoming().id == lockId;
+      allow update, delete: if isAdmin();
+    }
+
+    // Analytics interaction events (public append-only without PII, admin read)
+    match /interactions/{eventId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(eventId) && isValidInteraction(incoming()) && incoming().id == eventId;
+      allow update, delete: if isAdmin();
+    }
+
+    // PII & contest records (public append-only create during static/Netlify participation; strictly Admin read/list/update/delete)
+    match /participants/{participantId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(participantId) && isValidParticipant(incoming()) && incoming().id == participantId;
+      allow update: if isAdmin() && isValidId(participantId) && isValidParticipant(incoming()) && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(participantId);
     }
 
     match /questionnaire_answers/{answerId} {
-      allow get: if isAdmin() && isValidId(answerId);
-      allow list: if isAdmin();
-      allow create, update: if isAdmin() && isValidId(answerId) && isValidPiiRecord(incoming());
+      allow get, list: if isAdmin();
+      allow create: if isValidId(answerId) && isValidQuestionnaireAnswer(incoming()) && incoming().id == answerId;
+      allow update: if isAdmin() && isValidId(answerId) && isValidQuestionnaireAnswer(incoming()) && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(answerId);
     }
 
     match /game_sessions/{sessionId} {
-      allow get: if isAdmin() && isValidId(sessionId);
-      allow list: if isAdmin();
-      allow create, update: if isAdmin() && isValidId(sessionId) && isValidPiiRecord(incoming());
+      allow get, list: if isAdmin();
+      allow create: if isValidId(sessionId) && isValidGameSession(incoming()) && incoming().id == sessionId;
+      allow update: if isAdmin() && isValidId(sessionId) && isValidGameSession(incoming()) && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(sessionId);
     }
 
     match /game_results/{resultId} {
-      allow get: if isAdmin() && isValidId(resultId);
-      allow list: if isAdmin();
-      allow create, update: if isAdmin() && isValidId(resultId) && isValidPiiRecord(incoming());
+      allow get, list: if isAdmin();
+      allow create: if isValidId(resultId) && isValidGameResult(incoming()) && incoming().id == resultId;
+      allow update: if isAdmin() && isValidId(resultId) && isValidGameResult(incoming()) && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(resultId);
     }
 
     match /whatsapp_shares/{shareId} {
-      allow get: if isAdmin() && isValidId(shareId);
-      allow list: if isAdmin();
-      allow create, update: if isAdmin() && isValidId(shareId) && isValidPiiRecord(incoming());
+      allow get, list: if isAdmin();
+      allow create: if isValidId(shareId) && isValidWhatsappShare(incoming()) && incoming().id == shareId;
+      allow update: if isAdmin() && isValidId(shareId) && isValidWhatsappShare(incoming()) && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(shareId);
     }
 
     match /prize_claims/{claimId} {
-      allow get: if isAdmin() && isValidId(claimId);
-      allow list: if isAdmin();
-      allow create, update: if isAdmin() && isValidId(claimId) && isValidPiiRecord(incoming());
+      allow get, list: if isAdmin();
+      allow create: if isValidId(claimId) && isValidPrizeClaim(incoming()) && incoming().id == claimId && (isAdmin() || incoming().status == 'pending_verification');
+      allow update: if isAdmin() && isValidId(claimId) && isValidPrizeClaim(incoming()) && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(claimId);
     }
   }

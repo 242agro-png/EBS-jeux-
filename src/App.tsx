@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Globe, MessageCircle } from 'lucide-react';
 import { testFirestoreConnection } from './lib/firebase.ts';
 import { trackInteraction } from './lib/analytics.ts';
+import { fetchPublicContestState, type PublicApiResponse } from './lib/contestApi.ts';
+import { createDefaultBoxes, createDefaultCampaign } from './lib/contestDefaults.ts';
 import { AppErrorBoundary, EbsLogoMark } from './components/EbsBrandMarks.tsx';
 import { EBSHeader } from './components/EBSHeader.tsx';
 import { HomePage } from './components/HomePage.tsx';
@@ -15,22 +17,29 @@ import { AdminDashboard } from './components/AdminDashboard.tsx';
 import { FestiveOpeningOverlay } from './components/FestiveOpeningOverlay.tsx';
 import type {
   AppStep,
-  CampaignConfig,
   ClientSessionState,
-  MysteryBoxPublic,
 } from './types/contest.ts';
 
-interface PublicApiResponse {
-  campaign: CampaignConfig;
-  isOpenForPlay: boolean;
-  closedReason: string | null;
-  boxes: MysteryBoxPublic[];
-  existingSession: ClientSessionState | null;
+function createInitialPublicState(): PublicApiResponse {
+  return {
+    campaign: createDefaultCampaign(),
+    isOpenForPlay: true,
+    closedReason: null,
+    boxes: createDefaultBoxes().map((b) => ({
+      id: b.id,
+      boxNumber: b.boxNumber,
+      label: b.label,
+      isEnabled: b.isEnabled,
+    })),
+    existingSession: null,
+  };
 }
 
 export function App() {
   const [step, setStep] = useState<AppStep>('home');
-  const [publicState, setPublicState] = useState<PublicApiResponse | null>(null);
+  const [publicState, setPublicState] = useState<PublicApiResponse>(() =>
+    createInitialPublicState()
+  );
   const [session, setSession] = useState<ClientSessionState | null>(null);
   const [loading, setLoading] = useState(true);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
@@ -38,13 +47,7 @@ export function App() {
 
   const loadPublicData = useCallback(async () => {
     try {
-      const headers: Record<string, string> = {};
-      if (session?.sessionToken) {
-        headers.Authorization = `Bearer ${session.sessionToken}`;
-      }
-      const res = await fetch('/api/contest/public', { headers });
-      if (!res.ok) throw new Error('Chargement impossible');
-      const data = (await res.json()) as PublicApiResponse;
+      const data = await fetchPublicContestState(session?.sessionToken);
       setPublicState(data);
       if (data.existingSession && !session) {
         setSession(data.existingSession);
@@ -71,7 +74,7 @@ export function App() {
     if (!sess) return 'questionnaire';
     if (sess.status === 'quiz_completed') return 'boxes';
     if (sess.status === 'box_selected') {
-      return publicState?.campaign.requireWhatsappShare ? 'share' : 'claim';
+      return publicState.campaign.requireWhatsappShare ? 'share' : 'claim';
     }
     if (sess.status === 'shared') return 'claim';
     if (sess.status === 'completed' || sess.status === 'played' || sess.status === 'claimed') {
@@ -100,19 +103,6 @@ export function App() {
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  if (loading || !publicState) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="text-center space-y-2">
-          <div className="w-10 h-10 rounded-full border-4 border-[#081833] border-t-transparent animate-spin mx-auto" />
-          <p className="text-sm font-medium text-slate-600">
-            Chargement du Grand Jeu-Concours EBS FRET MARITIME...
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   const { campaign, boxes, isOpenForPlay, closedReason } = publicState;
 

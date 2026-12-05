@@ -2,25 +2,12 @@ import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Globe2, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { EUROPEAN_COUNTRIES } from '../data/europeanCountries.ts';
+import { submitQuestionnaire } from '../lib/contestApi.ts';
 import type { ClientSessionState } from '../types/contest.ts';
 
 interface QuestionnaireStepProps {
   onBackHome: () => void;
   onCompleted: (session: ClientSessionState, alreadyParticipated: boolean, message?: string) => void;
-}
-
-function getOrCreateClientDeviceId(): string {
-  try {
-    const key = 'ebs_device_uid';
-    let val = window.localStorage.getItem(key);
-    if (!val) {
-      val = `dev_${Math.random().toString(36).slice(2, 12)}_${Date.now().toString(36)}`;
-      window.localStorage.setItem(key, val);
-    }
-    return val;
-  } catch {
-    return 'dev_session';
-  }
 }
 
 export function QuestionnaireStep({ onBackHome, onCompleted }: QuestionnaireStepProps) {
@@ -80,28 +67,22 @@ export function QuestionnaireStep({ onBackHome, onCompleted }: QuestionnaireStep
 
     setSubmitting(true);
     try {
-      const response = await fetch('/api/contest/questionnaire', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          knowsEbs,
-          isCongolese,
-          europeanCountry,
-          hasSentParcelBefore,
-          consentGiven,
-          clientDeviceId: getOrCreateClientDeviceId(),
-        }),
+      const data = await submitQuestionnaire({
+        knowsEbs,
+        isCongolese,
+        europeanCountry,
+        hasSentParcelBefore,
+        consentGiven,
       });
-      const data = await response.json();
-      if (!response.ok) {
-        setErrorMsg(data.error || 'Une erreur est survenue lors de la validation.');
-        return;
-      }
       if (data.session) {
         onCompleted(data.session, Boolean(data.alreadyParticipated), data.message);
       }
-    } catch {
-      setErrorMsg('Impossible de joindre le serveur. Vérifiez votre connexion Internet.');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Impossible de valider votre questionnaire. Vérifiez votre connexion Internet.'
+      );
     } finally {
       setSubmitting(false);
     }

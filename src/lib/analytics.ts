@@ -1,18 +1,9 @@
+import {
+  getBackendMode,
+  getOrCreateClientDeviceId,
+  recordCloudInteraction,
+} from './contestApi.ts';
 import type { InteractionEventType } from '../types/contest.ts';
-
-function getClientDeviceId(): string {
-  try {
-    const key = 'ebs_device_uid';
-    let val = window.localStorage.getItem(key);
-    if (!val) {
-      val = `dev_${Math.random().toString(36).slice(2, 12)}_${Date.now().toString(36)}`;
-      window.localStorage.setItem(key, val);
-    }
-    return val;
-  } catch {
-    return 'dev_session';
-  }
-}
 
 export function trackInteraction(
   eventType: Extract<
@@ -24,6 +15,11 @@ export function trackInteraction(
 ): void {
   if (typeof window === 'undefined') return;
   try {
+    if (getBackendMode() === 'cloud') {
+      void recordCloudInteraction(eventType, step);
+      return;
+    }
+
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
@@ -37,11 +33,18 @@ export function trackInteraction(
       body: JSON.stringify({
         eventType,
         step,
-        clientDeviceId: getClientDeviceId(),
+        clientDeviceId: getOrCreateClientDeviceId(),
       }),
-    }).catch(() => {
-      // Non-blocking analytics
-    });
+    })
+      .then((res) => {
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!res.ok && !ct.includes('application/json')) {
+          void recordCloudInteraction(eventType, step);
+        }
+      })
+      .catch(() => {
+        void recordCloudInteraction(eventType, step);
+      });
   } catch {
     // Non-blocking analytics
   }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ShieldCheck, Sparkles } from 'lucide-react';
 import { EUROPEAN_COUNTRIES } from '../data/europeanCountries.ts';
+import { completeParticipation } from '../lib/contestApi.ts';
 import type { ClientSessionState } from '../types/contest.ts';
 
 interface PrizeClaimStepProps {
@@ -31,31 +32,21 @@ export function PrizeClaimStep({
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/contest/complete', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.sessionToken}`,
-        },
-        body: JSON.stringify({
-          fullName,
-          whatsappNumber,
-          country,
-          city,
-          participationCode,
-          consentAccepted,
-        }),
+      const updated = await completeParticipation(session, {
+        fullName,
+        whatsappNumber,
+        country,
+        city,
+        participationCode,
+        consentAccepted,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Impossible de valider vos informations.');
-        return;
-      }
-      if (data.session) {
-        onCompletedAndRevealed(data.session);
-      }
-    } catch {
-      setErrorMsg('Erreur réseau lors de la validation de votre participation.');
+      onCompletedAndRevealed(updated);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la validation de votre participation.'
+      );
     } finally {
       setSubmitting(false);
     }
