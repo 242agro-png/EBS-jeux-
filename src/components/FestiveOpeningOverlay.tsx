@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import confetti from 'canvas-confetti';
 import { Check, Gift, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { fireSafeConfetti } from '../lib/safeConfetti.ts';
 import { EbsLogoMark } from './EbsBrandMarks.tsx';
 
 interface FestiveOpeningOverlayProps {
@@ -17,13 +17,14 @@ export function FestiveOpeningOverlay({
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timers: number[] = [];
 
     const fireFireworks = () => {
       if (prefersReduced) return;
       const colors = ['#F59E0B', '#DC2626', '#0284C7', '#FFFFFF', '#16A34A'];
 
       // Center gift explosion
-      confetti({
+      fireSafeConfetti({
         particleCount: 90,
         spread: 100,
         startVelocity: 45,
@@ -33,46 +34,51 @@ export function FestiveOpeningOverlay({
       });
 
       // Left & right fireworks bursts
-      window.setTimeout(() => {
-        confetti({
-          particleCount: 55,
-          angle: 60,
-          spread: 75,
-          origin: { x: 0.12, y: 0.65 },
-          colors,
-          zIndex: 70,
-        });
-        confetti({
-          particleCount: 55,
-          angle: 120,
-          spread: 75,
-          origin: { x: 0.88, y: 0.65 },
-          colors,
-          zIndex: 70,
-        });
-      }, 280);
+      timers.push(
+        window.setTimeout(() => {
+          fireSafeConfetti({
+            particleCount: 55,
+            angle: 60,
+            spread: 75,
+            origin: { x: 0.12, y: 0.65 },
+            colors,
+            zIndex: 70,
+          });
+          fireSafeConfetti({
+            particleCount: 55,
+            angle: 120,
+            spread: 75,
+            origin: { x: 0.88, y: 0.65 },
+            colors,
+            zIndex: 70,
+          });
+        }, 280)
+      );
 
       // High gala firework burst
-      window.setTimeout(() => {
-        confetti({
-          particleCount: 70,
-          spread: 120,
-          startVelocity: 38,
-          origin: { x: 0.5, y: 0.25 },
-          colors,
-          zIndex: 70,
-        });
-      }, 650);
+      timers.push(
+        window.setTimeout(() => {
+          fireSafeConfetti({
+            particleCount: 70,
+            spread: 120,
+            startVelocity: 38,
+            origin: { x: 0.5, y: 0.25 },
+            colors,
+            zIndex: 70,
+          });
+        }, 650)
+      );
     };
 
-    const burstTimer = window.setTimeout(fireFireworks, 320);
-    const stageTimer = window.setTimeout(() => {
-      setStage('welcome');
-    }, prefersReduced ? 150 : 1250);
+    timers.push(window.setTimeout(fireFireworks, 320));
+    timers.push(
+      window.setTimeout(() => {
+        setStage('welcome');
+      }, prefersReduced ? 150 : 1250)
+    );
 
     return () => {
-      window.clearTimeout(burstTimer);
-      window.clearTimeout(stageTimer);
+      timers.forEach((id) => window.clearTimeout(id));
     };
   }, []);
 

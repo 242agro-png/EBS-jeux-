@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import confetti from 'canvas-confetti';
 import { CheckCircle2, ExternalLink, Gift, MessageCircle, Package, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
+import { fireSafeConfetti } from '../lib/safeConfetti.ts';
 import type { CampaignConfig, ClientSessionState } from '../types/contest.ts';
 
 interface ResultStepProps {
@@ -29,21 +29,21 @@ export function ResultStep({
     if (prefersReduced) return;
 
     const colors = ['#081833', '#0284C7', '#F59E0B', '#DC2626', '#FFFFFF'];
-    confetti({
+    fireSafeConfetti({
       particleCount: 95,
       spread: 85,
       origin: { y: 0.58 },
       colors,
     });
     const t = window.setTimeout(() => {
-      confetti({
+      fireSafeConfetti({
         particleCount: 60,
         angle: 60,
         spread: 65,
         origin: { x: 0.1, y: 0.65 },
         colors,
       });
-      confetti({
+      fireSafeConfetti({
         particleCount: 60,
         angle: 120,
         spread: 65,
