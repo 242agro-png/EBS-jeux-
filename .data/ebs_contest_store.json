@@ -1,0 +1,179 @@
+{
+  "campaign": {
+    "id": "ebs-2026-mysteres",
+    "title": "GRAND JEU-CONCOURS EBS FRET MARITIME",
+    "subtitle": "CÉLÉBRATION DES FÊTES DE FIN D’ANNÉE 2026 — TENTEZ VOTRE CHANCE !",
+    "startDate": "2026-12-10T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "isActive": true,
+    "isPublic": true,
+    "enforceDateWindow": false,
+    "singlePlayPerParticipant": true,
+    "requireWhatsappShare": true,
+    "requiredShareCount": 10,
+    "requireCongoleseNationality": false,
+    "requireKnownEbs": false,
+    "allowedCountries": [],
+    "prizeHeadline": "1 CARTON DE 60 × 40 × 40 CM GRATUIT POUR 1 ENVOI !",
+    "officialAppUrl": "https://ebsjeux.netlify.app/",
+    "officialWhatsappNumber": "+33 6 15 27 44 66",
+    "officialWhatsappUrl": "https://wa.me/33615274466",
+    "legalOrganizer": "EBS FRET MARITIME — Édition Spéciale Fêtes de Fin d’Année 2026 · Transport maritime international Europe ↔ République du Congo. Contact officiel WhatsApp : +33 6 15 27 44 66.",
+    "eligibilityRules": "Jeu-concours organisé pour célébrer les fêtes de fin d'année 2026, ouvert aux personnes majeures résidant en Europe selon les critères configurés par l'organisateur. Une seule participation par personne et par appareil est autorisée lorsque cette règle est activée.",
+    "selectionModalities": "Chaque participant répond au questionnaire de participation, choisit une seule boîte parmi les 8 boîtes mystères, puis complète l'ensemble des informations requises. Le résultat (gagnant ou non gagnant) est déterminé côté serveur et révélé à l'issue de la validation complète des informations.",
+    "prizeUsageConditions": "Le lot principal correspond à l'expédition gratuite d'un (1) carton standard EBS de dimensions 60 × 40 × 40 cm depuis l'Europe vers la République du Congo (Brazzaville ou Pointe-Noire), hors marchandises prohibées ou droits spécifiques applicables selon la réglementation douanière.",
+    "claimModalities": "Toutes les informations demandées (partage WhatsApp et coordonnées complètes) doivent être renseignées pour révéler le résultat. En cas de gain, un numéro de référence officiel est immédiatement généré et soumis à vérification manuelle par l'équipe EBS FRET MARITIME.",
+    "dataProtectionPolicy": "Les données recueillies (pays de résidence, nom, numéro WhatsApp, ville) sont collectées uniquement avec le consentement explicite du participant pour gérer la participation, vérifier l'éligibilité et organiser la remise des lots. Aucune donnée n'est vendue à des tiers.",
+    "updatedAt": "2026-12-05T17:40:30.183Z"
+  },
+  "boxes": [
+    {
+      "id": "box_1",
+      "boxNumber": 1,
+      "label": "Boîte Mystère N° 1",
+      "isEnabled": true,
+      "isPublic": true,
+      "winProbability": 25,
+      "rewardId": "reward_carton_60x40x40",
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    },
+    {
+      "id": "box_2",
+      "boxNumber": 2,
+      "label": "Boîte Mystère N° 2",
+      "isEnabled": true,
+      "isPublic": true,
+      "winProbability": 25,
+      "rewardId": "reward_carton_60x40x40",
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    },
+    {
+      "id": "box_3",
+      "boxNumber": 3,
+      "label": "Boîte Mystère N° 3",
+      "isEnabled": true,
+      "isPublic": true,
+      "winProbability": 25,
+      "rewardId": "reward_carton_60x40x40",
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    },
+    {
+      "id": "box_4",
+      "boxNumber": 4,
+      "label": "Boîte Mystère N° 4",
+      "isEnabled": true,
+      "isPublic": true,
+      "winProbability": 25,
+      "rewardId": "reward_carton_60x40x40",
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    },
+    {
+      "id": "box_5",
+      "boxNumber": 5,
+      "label": "Boîte Mystère N° 5",
+      "isEnabled": true,
+      "isPublic": true,
+      "winProbability": 25,
+      "rewardId": "reward_carton_60x40x40",
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    },
+    {
+      "id": "box_6",
+      "boxNumber": 6,
+      "label": "Boîte Mystère N° 6",
+      "isEnabled": true,
+      "isPublic": true,
+      "winProbability": 25,
+      "rewardId": "reward_carton_60x40x40",
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    },
+    {
+      "id": "box_7",
+      "boxNumber": 7,
+      "label": "Boîte Mystère N° 7",
+      "isEnabled": true,
+      "isPublic": true,
+      "winProbability": 25,
+      "rewardId": "reward_carton_60x40x40",
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    },
+    {
+      "id": "box_8",
+      "boxNumber": 8,
+      "label": "Boîte Mystère N° 8",
+      "isEnabled": true,
+      "isPublic": true,
+      "winProbability": 25,
+      "rewardId": "reward_carton_60x40x40",
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    }
+  ],
+  "rewards": [
+    {
+      "id": "reward_carton_60x40x40",
+      "name": "1 Carton EBS 60 × 40 × 40 cm gratuit pour 1 envoi",
+      "description": "Expédition maritime gratuite d'un carton EBS de 60 × 40 × 40 cm depuis l'Europe vers la République du Congo.",
+      "dimensions": "60 × 40 × 40 cm",
+      "totalQuantity": 50,
+      "remainingQuantity": 50,
+      "probabilityWeight": 25,
+      "isActive": true,
+      "isPublic": true,
+      "updatedAt": "2026-12-05T17:40:30.183Z"
+    }
+  ],
+  "participants": [],
+  "answers": [],
+  "sessions": [],
+  "results": [],
+  "shares": [],
+  "claims": [],
+  "administrators": [
+    {
+      "id": "admin_owner",
+      "email": "242agro@gmail.com",
+      "displayName": "Administrateur Principal EBS",
+      "role": "super_admin",
+      "createdAt": "2026-12-05T17:40:30.183Z"
+    }
+  ],
+  "auditLogs": [],
+  "interactions": [
+    {
+      "eventType": "page_view",
+      "step": "home",
+      "country": "France",
+      "visitorHash": "4fcae3cbfb2fdb24407fbef2dee155c6775f52525709c70548634efcdc3fe51d",
+      "userAgentSummary": "Ordinateur",
+      "id": "evt_1b1af4c457d2fbeb",
+      "createdAt": "2026-12-05T17:40:30.507Z"
+    },
+    {
+      "eventType": "page_view",
+      "step": "home",
+      "country": "France",
+      "visitorHash": "4fcae3cbfb2fdb24407fbef2dee155c6775f52525709c70548634efcdc3fe51d",
+      "userAgentSummary": "Ordinateur",
+      "id": "evt_8da5b8e12371ff22",
+      "createdAt": "2026-12-05T17:45:52.196Z"
+    },
+    {
+      "eventType": "page_view",
+      "step": "home",
+      "country": "France",
+      "visitorHash": "4fcae3cbfb2fdb24407fbef2dee155c6775f52525709c70548634efcdc3fe51d",
+      "userAgentSummary": "Ordinateur",
+      "id": "evt_50ca3783b67ea0ef",
+      "createdAt": "2026-12-05T17:51:52.532Z"
+    },
+    {
+      "eventType": "page_view",
+      "step": "home",
+      "country": "France",
+      "visitorHash": "4fcae3cbfb2fdb24407fbef2dee155c6775f52525709c70548634efcdc3fe51d",
+      "userAgentSummary": "Ordinateur",
+      "id": "evt_4b9b2aa7d8982cf6",
+      "createdAt": "2026-12-05T18:00:48.393Z"
+    }
+  ]
+}

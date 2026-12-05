@@ -19,12 +19,9 @@ export function WhatsappShareStep({
   onContinueToClaim,
   onBackHome,
 }: WhatsappShareStepProps) {
-  const shareUrl =
-    typeof window !== 'undefined' && window.location.origin
-      ? window.location.origin
-      : campaign.officialAppUrl;
+  const shareUrl = 'https://ebsjeux.netlify.app/';
 
-  const shareText = `Grand Jeu-Concours Fêtes de Fin d'Année 2026 EBS FRET MARITIME ! Choisis l'une des 8 boîtes mystères et tente de gagner 1 carton de 60 × 40 × 40 cm gratuit pour un envoi Europe ↔ République du Congo. Participe ici : ${shareUrl}`;
+  const shareText = `Grand Jeu-Concours Fêtes de Fin d'Année 2026 EBS FRET MARITIME ! Choisis l'une des 8 boîtes mystères et tente de gagner 1 carton de 60 × 40 × 40 cm gratuit pour un envoi Europe - République du Congo. Participe ici : ${shareUrl}`;
   const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   const [declaredCount, setDeclaredCount] = useState<number>(

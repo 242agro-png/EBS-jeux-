@@ -2,11 +2,7 @@ import type { CampaignConfig, MysteryBoxConfig, RewardConfig } from '../types/co
 
 export function createDefaultCampaign(originUrl?: string): CampaignConfig {
   const now = new Date().toISOString();
-  const resolvedUrl =
-    originUrl ||
-    (typeof window !== 'undefined' && window.location.origin
-      ? window.location.origin
-      : 'https://ebsfret.netlify.app');
+  const resolvedUrl = originUrl || 'https://ebsjeux.netlify.app/';
 
   return {
     id: 'ebs-2026-mysteres',

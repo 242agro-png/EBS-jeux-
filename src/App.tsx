@@ -266,11 +266,7 @@ export function App() {
         {step !== 'admin' && (
           <a
             href={`https://wa.me/?text=${encodeURIComponent(
-              `Grand Jeu-Concours Fêtes de Fin d'Année 2026 EBS FRET MARITIME ! Choisis l'une des 8 boîtes mystères et tente de gagner 1 carton de 60 × 40 × 40 cm gratuit pour un envoi Europe ↔ République du Congo. Participe ici : ${
-                typeof window !== 'undefined' && window.location.origin
-                  ? window.location.origin
-                  : campaign.officialAppUrl
-              }`
+              `Grand Jeu-Concours Fêtes de Fin d'Année 2026 EBS FRET MARITIME ! Choisis l'une des 8 boîtes mystères et tente de gagner 1 carton de 60 × 40 × 40 cm gratuit pour un envoi Europe - République du Congo. Participe ici : https://ebsjeux.netlify.app/`
             )}`}
             target="_blank"
             rel="noopener noreferrer"

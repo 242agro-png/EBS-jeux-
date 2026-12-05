@@ -36,7 +36,7 @@ const STORE_PATH = path.join(DATA_DIR, 'ebs_contest_store.json');
 
 function createDefaultDatabase(): ContestDatabase {
   const now = new Date().toISOString();
-  const appUrl = process.env.APP_URL || 'https://ebs-fret-maritime.pages.dev';
+  const appUrl = 'https://ebsjeux.netlify.app/';
 
   return {
     campaign: {
