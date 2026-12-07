@@ -28,7 +28,7 @@ export function createDefaultCampaign(originUrl?: string): CampaignConfig {
     eligibilityRules:
       "Jeu-concours organisé pour célébrer les fêtes de fin d'année 2026, ouvert aux personnes majeures résidant en Europe selon les critères configurés par l'organisateur. Une seule participation par personne et par appareil est autorisée lorsque cette règle est activée.",
     selectionModalities:
-      "Chaque participant répond au questionnaire de participation, choisit une seule boîte parmi les 8 boîtes mystères, puis complète l'ensemble des informations requises. Le résultat (gagnant ou non gagnant) est déterminé et révélé à l'issue de la validation complète des informations.",
+      "Chaque participant répond au questionnaire de participation, choisit une seule boîte parmi les 8 boîtes mystères, puis complète l'ensemble des informations requises.",
     prizeUsageConditions:
       "Le lot principal correspond à 1 carton gratuit de 60 × 40 × 40 cm pour 1 carton expédié depuis l'Europe vers la République du Congo (Brazzaville ou Pointe-Noire), hors marchandises prohibées ou droits spécifiques applicables selon la réglementation douanière.",
     claimModalities:

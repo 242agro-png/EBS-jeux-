@@ -213,7 +213,7 @@ export function App() {
 
         {/* Quiet Maritime Footer */}
         <footer className="bg-[#061229] text-slate-300 border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-36 sm:pb-28 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
             <div className="flex items-center gap-3">
               <EbsLogoMark className="h-9 w-auto" framed />
               <div>
@@ -260,25 +260,29 @@ export function App() {
               </button>
             </div>
           </div>
-        </footer>
 
-        {/* Persistent Floating WhatsApp Share Button at Bottom of Page */}
-        {step !== 'admin' && (
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(
-              `Grand Jeu-Concours Fêtes de Fin d'Année 2026 EBS FRET MARITIME ! Choisis l'une des 8 boîtes mystères et tente de gagner 1 carton de 60 × 40 × 40 cm gratuit pour un envoi Europe - République du Congo. Participe ici : https://ebsjeux.netlify.app/`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackInteraction('whatsapp_share_click', step, session?.sessionToken)}
-            className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-40 inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-white/25 transition-transform hover:scale-[1.02]"
-            aria-label="Partager le jeu-concours EBS FRET MARITIME sur WhatsApp"
-          >
-            <MessageCircle className="w-5 h-5 shrink-0" />
-            <span>PARTAGER SUR WHATSAPP</span>
-            <ExternalLink className="w-4 h-4 shrink-0" />
-          </a>
-        )}
+          {/* Dedicated Bottom WhatsApp Share Bar (never overlaps page text or Netlify badge) */}
+          {step !== 'admin' && (
+            <div className="border-t border-white/10 bg-[#040D1F]">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-16 sm:pb-6 flex items-center justify-center sm:justify-start">
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    `Grand Jeu-Concours Fêtes de Fin d'Année 2026 EBS FRET MARITIME ! Choisis l'une des 8 boîtes mystères et tente de gagner 1 carton de 60 × 40 × 40 cm gratuit pour un envoi Europe - République du Congo. Participe ici : https://ebsjeux.netlify.app/`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackInteraction('whatsapp_share_click', step, session?.sessionToken)}
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-white/25 transition-transform hover:scale-[1.02]"
+                  aria-label="Partager le jeu-concours EBS FRET MARITIME sur WhatsApp"
+                >
+                  <MessageCircle className="w-5 h-5 shrink-0" />
+                  <span>PARTAGER SUR WHATSAPP</span>
+                  <ExternalLink className="w-4 h-4 shrink-0" />
+                </a>
+              </div>
+            </div>
+          )}
+        </footer>
       </div>
     </AppErrorBoundary>
   );

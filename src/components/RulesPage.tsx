@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ExternalLink, MessageCircle, ShieldCheck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { CampaignConfig } from '../types/contest.ts';
 
 interface RulesPageProps {
@@ -17,6 +17,15 @@ function formatDateFr(iso: string): string {
   });
 }
 
+function sanitizeSelectionModalities(raw: string): string {
+  return raw
+    .replace(
+      /\s*Le résultat \(gagnant ou non gagnant\) est déterminé(?:\s+côté serveur)?\s+et révélé à l['’]issue de la validation complète des informations\.?/gi,
+      ''
+    )
+    .trim();
+}
+
 export function RulesPage({ campaign, onBack }: RulesPageProps) {
   const sections = [
     { title: '1. Organisateur légal', body: campaign.legalOrganizer },
@@ -25,7 +34,10 @@ export function RulesPage({ campaign, onBack }: RulesPageProps) {
       body: `Du ${formatDateFr(campaign.startDate)} au ${formatDateFr(campaign.endDate)}.`,
     },
     { title: '3. Conditions d’éligibilité', body: campaign.eligibilityRules },
-    { title: '4. Modalités de sélection et tirage', body: campaign.selectionModalities },
+    {
+      title: '4. Modalités de sélection et tirage',
+      body: sanitizeSelectionModalities(campaign.selectionModalities),
+    },
     { title: '5. Récompense mise en jeu', body: campaign.prizeHeadline },
     { title: '6. Conditions d’utilisation du lot', body: campaign.prizeUsageConditions },
     { title: '7. Modalités de réclamation', body: campaign.claimModalities },
@@ -63,25 +75,6 @@ export function RulesPage({ campaign, onBack }: RulesPageProps) {
               </p>
             </article>
           ))}
-        </div>
-
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#0284C7] mt-0.5 shrink-0" />
-            <p className="text-xs sm:text-sm text-slate-600">
-              Service commercial indépendant EBS FRET MARITIME. Les drapeaux affichés illustrent exclusivement la liaison maritime commerciale Europe ↔ République du Congo sans aucune affiliation institutionnelle.
-            </p>
-          </div>
-          <a
-            href={campaign.officialWhatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>{campaign.officialWhatsappNumber}</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
         </div>
       </div>
     </section>
