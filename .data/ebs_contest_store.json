@@ -10,11 +10,11 @@
     "enforceDateWindow": false,
     "singlePlayPerParticipant": true,
     "requireWhatsappShare": true,
-    "requiredShareCount": 10,
+    "requiredShareCount": 5,
     "requireCongoleseNationality": false,
     "requireKnownEbs": false,
     "allowedCountries": [],
-    "prizeHeadline": "1 CARTON DE 60 × 40 × 40 CM GRATUIT POUR 1 ENVOI !",
+    "prizeHeadline": "1 CARTON GRATUIT DE 60 × 40 × 40 CM POUR 1 CARTON EXPÉDIÉ !",
     "officialAppUrl": "https://ebsjeux.netlify.app/",
     "officialWhatsappNumber": "+33 6 15 27 44 66",
     "officialWhatsappUrl": "https://wa.me/33615274466",
@@ -111,7 +111,7 @@
   "rewards": [
     {
       "id": "reward_carton_60x40x40",
-      "name": "1 Carton EBS 60 × 40 × 40 cm gratuit pour 1 envoi",
+      "name": "1 carton gratuit de 60 × 40 × 40 cm pour 1 carton expédié",
       "description": "Expédition maritime gratuite d'un carton EBS de 60 × 40 × 40 cm depuis l'Europe vers la République du Congo.",
       "dimensions": "60 × 40 × 40 cm",
       "totalQuantity": 50,

@@ -24,8 +24,13 @@ export function WhatsappShareStep({
   const shareText = `Grand Jeu-Concours Fêtes de Fin d'Année 2026 EBS FRET MARITIME ! Choisis l'une des 8 boîtes mystères et tente de gagner 1 carton de 60 × 40 × 40 cm gratuit pour un envoi Europe - République du Congo. Participe ici : ${shareUrl}`;
   const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
+  const effectiveShareCount =
+    campaign.requiredShareCount && campaign.requiredShareCount !== 10
+      ? campaign.requiredShareCount
+      : 5;
+
   const [declaredCount, setDeclaredCount] = useState<number>(
-    session.share?.declaredCount || campaign.requiredShareCount || 10
+    session.share?.declaredCount || effectiveShareCount
   );
   const [clickedWhatsapp, setClickedWhatsapp] = useState<boolean>(Boolean(session.share));
   const [submitting, setSubmitting] = useState(false);
@@ -75,7 +80,7 @@ export function WhatsappShareStep({
             </div>
             <p className="text-amber-900 leading-relaxed">
               Le règlement du concours prévoit le partage de l’invitation à{' '}
-              <span className="font-bold font-mono">{campaign.requiredShareCount}</span> personnes congolaises de votre entourage. Pour des raisons de confidentialité WhatsApp, aucun outil externe ne vérifie automatiquement vos messages : votre déclaration sera vérifiée par l’équipe EBS lors du contrôle final.
+              <span className="font-bold font-mono">{effectiveShareCount}</span> personnes congolaises de votre entourage. Pour des raisons de confidentialité WhatsApp, aucun outil externe ne vérifie automatiquement vos messages : votre déclaration sera vérifiée par l’équipe EBS lors du contrôle final.
             </p>
           </div>
         )}

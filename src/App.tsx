@@ -213,7 +213,7 @@ export function App() {
 
         {/* Quiet Maritime Footer */}
         <footer className="bg-[#061229] text-slate-300 border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-24 sm:pb-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-36 sm:pb-28 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
             <div className="flex items-center gap-3">
               <EbsLogoMark className="h-9 w-auto" framed />
               <div>
@@ -271,7 +271,7 @@ export function App() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackInteraction('whatsapp_share_click', step, session?.sessionToken)}
-            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-white/25 transition-transform hover:scale-[1.02]"
+            className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-40 inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-white/25 transition-transform hover:scale-[1.02]"
             aria-label="Partager le jeu-concours EBS FRET MARITIME sur WhatsApp"
           >
             <MessageCircle className="w-5 h-5 shrink-0" />

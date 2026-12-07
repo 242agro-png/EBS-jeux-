@@ -87,8 +87,8 @@ export function ResultStep({
               <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#081833]">
                 FÉLICITATIONS ! VOUS AVEZ GAGNÉ !
               </h1>
-              <p className="text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
-                Vous avez remporté un carton EBS de 60 × 40 × 40 cm pour un envoi gratuit, selon les conditions du règlement du concours.
+              <p className="text-base sm:text-lg font-bold text-[#081833] bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 max-w-xl mx-auto leading-relaxed">
+                Vous avez gagné 1 carton gratuit de 60 × 40 × 40 cm pour 1 carton expédié !
               </p>
             </div>
 
